@@ -127,6 +127,24 @@ import {
 | ProfitDistributor | `0xA9dBEBd6898961cB5B3DA7BeeA9b3A1974956771` |
 | GovernanceDAO | `0x3DE4AB52e6Aaba118aa681eC83fb7c1bC176f664` |
 
+## Releasing
+
+Publishing is tag-driven and runs in `.github/workflows/publish.yml`:
+
+1. Bump `version` in `package.json` on `main` through a reviewed PR.
+2. Tag that `main` commit with the matching version and push the tag:
+   `git tag vX.Y.Z <main-sha> && git push origin vX.Y.Z`
+3. The workflow checks that the tag equals `v` + `package.json` version and
+   that the tagged commit is on `main`, runs the full gate, publishes to npm
+   with provenance, then creates the GitHub Release for the tag.
+
+`NPM_TOKEN` (an npm automation token with publish rights for the `@7n7d`
+scope) must be stored as a secret of the `npm-publish` environment, whose
+deployment refs should be limited to `main` and `v*` tags; without it the
+workflow stops with an explicit error before publishing. Prerelease versions
+(`1.2.3-rc.1`) publish under the `next` dist-tag. A version that is already on npm is skipped,
+so re-running a release is safe. `workflow_dispatch` defaults to a dry run.
+
 ## License
 
 MIT
